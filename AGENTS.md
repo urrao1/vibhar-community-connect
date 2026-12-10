@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project architecture
+- Keep the shared Vibhar navigation and footer in `src/components/site.tsx`, rendered by the root layout, so every content page has consistent navigation.
+- Keep form schemas in `src/lib/enrollment-schema.ts` and validate them both in the browser and the public server function before storing submissions; no private submission data is returned.
+- Use `src/lib/enrollment.functions.ts` for enrollment/contact writes, with insert-only responses; sender-domain setup must precede adding fixed-recipient owner email sends.
+- Keep static educational content in `src/lib/site-content.ts`; health cards link to authoritative sources and do not assert live local outbreaks.
