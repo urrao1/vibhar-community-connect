@@ -615,6 +615,13 @@ p {
   padding: 2px 0 10px;
   scrollbar-width: thin;
 }
+.home-health-scroll {
+  padding-top: 16px;
+  background: var(--background);
+}
+.home-health-scroll .health-ticker {
+  margin-bottom: 0;
+}
 .health-ticker {
   border: 1px solid var(--border);
   border-radius: 8px;

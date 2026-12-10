@@ -12,6 +12,7 @@ import {
   SectionHeading,
   ServiceCards,
   AlertCards,
+  HealthUpdatesScroll,
   CommunityCards,
   GetInvolved,
 } from "@/components/site";
@@ -37,6 +38,11 @@ export const Route = createFileRoute("/")({
 function Index() {
   return (
     <main>
+      <div className="home-health-scroll">
+        <div className="container">
+          <HealthUpdatesScroll />
+        </div>
+      </div>
       <section className="hero">
         <div className="container hero-grid">
           <div className="hero-copy">
@@ -136,9 +142,9 @@ function Index() {
           <ServiceCards />
         </div>
       </section>
-      <section className="section alerts-section">
+      <section className="section alerts-section" aria-label="Health alerts">
         <div className="container">
-          <AlertCards />
+          <AlertCards showTicker={false} />
         </div>
       </section>
       <section className="section communities-section">

@@ -194,8 +194,7 @@ export function ServiceCards() {
     </div>
   );
 }
-export function AlertCards() {
-  const scroll = useRef<HTMLDivElement>(null);
+function useHealthUpdatesPlayback() {
   const [playing, setPlaying] = useState(false);
   useEffect(() => {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -206,6 +205,65 @@ export function AlertCards() {
     preference.addEventListener("change", stopForReducedMotion);
     return () => preference.removeEventListener("change", stopForReducedMotion);
   }, []);
+  return { playing, setPlaying };
+}
+
+function HealthTicker({ playing, onToggle }: { playing: boolean; onToggle: () => void }) {
+  return (
+    <section className="health-ticker" aria-label="Scrolling health awareness updates">
+      <div className="health-ticker-heading">
+        <span>
+          <ShieldCheck size={17} />
+          HEALTH AWARENESS UPDATES
+        </span>
+        <button type="button" onClick={onToggle}>
+          {playing ? <Pause size={15} /> : <Play size={15} />}
+          {playing ? "Pause health updates" : "Play health updates"}
+        </button>
+      </div>
+      <div className="health-ticker-window">
+        <div
+          className="health-ticker-track"
+          data-testid="health-ticker-track"
+          data-playing={playing}
+          style={{ animationPlayState: playing ? "running" : "paused" }}
+        >
+          <div className="health-ticker-group">
+            {alerts.map((alert) => (
+              <span className="health-ticker-item" key={alert.title}>
+                <span className="health-ticker-dot" />
+                <strong>{alert.title}</strong>
+                <span>{alert.text}</span>
+              </span>
+            ))}
+          </div>
+          <div className="health-ticker-group" aria-hidden="true">
+            {alerts.map((alert) => (
+              <span className="health-ticker-item" key={alert.title}>
+                <span className="health-ticker-dot" />
+                <strong>{alert.title}</strong>
+                <span>{alert.text}</span>
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+      <p className="health-ticker-note">
+        Sample educational alerts · <Link to="/alerts">Health alerts and official sources</Link> for
+        current advice.
+      </p>
+    </section>
+  );
+}
+
+export function HealthUpdatesScroll() {
+  const { playing, setPlaying } = useHealthUpdatesPlayback();
+  return <HealthTicker playing={playing} onToggle={() => setPlaying((value) => !value)} />;
+}
+
+export function AlertCards({ showTicker = true }: { showTicker?: boolean }) {
+  const scroll = useRef<HTMLDivElement>(null);
+  const { playing, setPlaying } = useHealthUpdatesPlayback();
   return (
     <>
       <div className="alerts-heading">
@@ -235,48 +293,9 @@ export function AlertCards() {
           </button>
         </div>
       </div>
-      <section className="health-ticker" aria-label="Scrolling health awareness updates">
-        <div className="health-ticker-heading">
-          <span>
-            <ShieldCheck size={17} />
-            HEALTH AWARENESS UPDATES
-          </span>
-          <button type="button" onClick={() => setPlaying((value) => !value)}>
-            {playing ? <Pause size={15} /> : <Play size={15} />}
-            {playing ? "Pause health updates" : "Play health updates"}
-          </button>
-        </div>
-        <div className="health-ticker-window">
-          <div
-            className="health-ticker-track"
-            data-testid="health-ticker-track"
-            data-playing={playing}
-            style={{ animationPlayState: playing ? "running" : "paused" }}
-          >
-            <div className="health-ticker-group">
-              {alerts.map((alert) => (
-                <span className="health-ticker-item" key={alert.title}>
-                  <span className="health-ticker-dot" />
-                  <strong>{alert.title}</strong>
-                  <span>{alert.text}</span>
-                </span>
-              ))}
-            </div>
-            <div className="health-ticker-group" aria-hidden="true">
-              {alerts.map((alert) => (
-                <span className="health-ticker-item" key={alert.title}>
-                  <span className="health-ticker-dot" />
-                  <strong>{alert.title}</strong>
-                  <span>{alert.text}</span>
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
-        <p className="health-ticker-note">
-          Sample educational alerts · Follow the official sources below for current advice.
-        </p>
-      </section>
+      {showTicker && (
+        <HealthTicker playing={playing} onToggle={() => setPlaying((value) => !value)} />
+      )}
       <div className="alert-grid" ref={scroll}>
         {alerts.map((alert) => (
           <article key={alert.title} className="alert-card">
