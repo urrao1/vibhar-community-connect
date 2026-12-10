@@ -34,3 +34,4 @@ use the editor.
 - Keep form schemas in `src/lib/enrollment-schema.ts` and validate them both in the browser and the public server function before storing submissions; no private submission data is returned.
 - Use `src/lib/enrollment.functions.ts` for enrollment/contact writes, with insert-only responses; sender-domain setup must precede adding fixed-recipient owner email sends.
 - Keep static educational content in `src/lib/site-content.ts`; health cards link to authoritative sources and do not assert live local outbreaks.
+- Reuse the health-update ticker inside `AlertCards` on both pages; keep a visible pause/play control and disable automatic movement for reduced-motion preferences.

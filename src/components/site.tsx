@@ -21,6 +21,8 @@ import {
   Heart,
   BookOpen,
   Info,
+  Pause,
+  Play,
 } from "lucide-react";
 import { address, alerts, services } from "@/lib/site-content";
 
@@ -194,6 +196,16 @@ export function ServiceCards() {
 }
 export function AlertCards() {
   const scroll = useRef<HTMLDivElement>(null);
+  const [playing, setPlaying] = useState(false);
+  useEffect(() => {
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setPlaying(!preference.matches);
+    const stopForReducedMotion = () => {
+      if (preference.matches) setPlaying(false);
+    };
+    preference.addEventListener("change", stopForReducedMotion);
+    return () => preference.removeEventListener("change", stopForReducedMotion);
+  }, []);
   return (
     <>
       <div className="alerts-heading">
@@ -205,18 +217,66 @@ export function AlertCards() {
         <div className="scroll-controls">
           <button
             aria-label="Previous health alerts"
-            onClick={() => scroll.current?.scrollBy({ left: -370, behavior: "smooth" })}
+            onClick={() => {
+              setPlaying(false);
+              scroll.current?.scrollBy({ left: -370, behavior: "smooth" });
+            }}
           >
             <ArrowLeft size={19} />
           </button>
           <button
             aria-label="Next health alerts"
-            onClick={() => scroll.current?.scrollBy({ left: 370, behavior: "smooth" })}
+            onClick={() => {
+              setPlaying(false);
+              scroll.current?.scrollBy({ left: 370, behavior: "smooth" });
+            }}
           >
             <ArrowRight size={19} />
           </button>
         </div>
       </div>
+      <section className="health-ticker" aria-label="Scrolling health awareness updates">
+        <div className="health-ticker-heading">
+          <span>
+            <ShieldCheck size={17} />
+            HEALTH AWARENESS UPDATES
+          </span>
+          <button type="button" onClick={() => setPlaying((value) => !value)}>
+            {playing ? <Pause size={15} /> : <Play size={15} />}
+            {playing ? "Pause health updates" : "Play health updates"}
+          </button>
+        </div>
+        <div className="health-ticker-window">
+          <div
+            className="health-ticker-track"
+            data-testid="health-ticker-track"
+            data-playing={playing}
+            style={{ animationPlayState: playing ? "running" : "paused" }}
+          >
+            <div className="health-ticker-group">
+              {alerts.map((alert) => (
+                <span className="health-ticker-item" key={alert.title}>
+                  <span className="health-ticker-dot" />
+                  <strong>{alert.title}</strong>
+                  <span>{alert.text}</span>
+                </span>
+              ))}
+            </div>
+            <div className="health-ticker-group" aria-hidden="true">
+              {alerts.map((alert) => (
+                <span className="health-ticker-item" key={alert.title}>
+                  <span className="health-ticker-dot" />
+                  <strong>{alert.title}</strong>
+                  <span>{alert.text}</span>
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+        <p className="health-ticker-note">
+          Sample educational alerts · Follow the official sources below for current advice.
+        </p>
+      </section>
       <div className="alert-grid" ref={scroll}>
         {alerts.map((alert) => (
           <article key={alert.title} className="alert-card">

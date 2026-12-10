@@ -615,6 +615,102 @@ p {
   padding: 2px 0 10px;
   scrollbar-width: thin;
 }
+.health-ticker {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--sage);
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+.health-ticker-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 18px;
+  color: var(--primary);
+  border-bottom: 1px solid var(--border);
+}
+.health-ticker-heading > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.health-ticker-heading button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid var(--primary);
+  border-radius: 5px;
+  padding: 7px 10px;
+  color: var(--primary);
+  background: var(--background);
+  font-size: 11px;
+  flex-shrink: 0;
+}
+.health-ticker-window {
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.health-ticker-track {
+  display: flex;
+  width: max-content;
+  animation: health-updates-scroll 65s linear infinite;
+}
+.health-ticker-group {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+.health-ticker-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+  padding: 18px 24px 18px 0;
+  color: var(--foreground);
+  font-size: 12px;
+}
+.health-ticker-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--primary);
+  margin-left: 18px;
+}
+.health-ticker-note {
+  padding: 0 18px 12px;
+  font-size: 10px;
+}
+@keyframes health-updates-scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (max-width: 760px) {
+  .health-ticker-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .health-ticker-item {
+    font-size: 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Motion starts only after an explicit Play action; state defaults to paused. */
+  .health-ticker-track {
+    animation: health-updates-scroll 65s linear infinite !important;
+  }
+  .health-ticker-track[data-playing="false"] {
+    animation-play-state: paused !important;
+  }
+  .health-ticker-track[data-playing="true"] {
+    animation-play-state: running !important;
+  }
+}
 .alert-card {
   flex: 0 0 calc((100% - 40px) / 3);
   background: var(--card);
