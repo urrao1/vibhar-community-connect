@@ -18,14 +18,14 @@ bun install --frozen-lockfile
 bun run build
 ```
 
-The complete static website is exported to `dist/`. Every public page is prerendered as HTML; no Node.js process, database, or application server is needed in production.
+The complete nginx-ready static website is exported to `dist/static/`. Every public page is checked before export; no Node.js process, database, or application server is needed in production. The separate `dist/client/`, `dist/server/`, and publishing metadata are retained for Lovable publishing—do not upload those to nginx.
 
 ## Deploy to nginx
 
 Build locally or in CI, then copy the static files to the server:
 
 ```sh
-rsync -av --delete dist/ user@your-server:/tmp/vibhar/
+rsync -av --delete dist/static/ user@your-server:/tmp/vibhar/
 ssh user@your-server 'sudo mkdir -p /var/www/vibhar && sudo rsync -av --delete /tmp/vibhar/ /var/www/vibhar/'
 ```
 

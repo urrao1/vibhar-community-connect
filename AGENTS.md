@@ -35,6 +35,7 @@ use the editor.
 
 - Keep the shared Vibhar navigation and footer in `src/components/site.tsx`, rendered by the root layout, so every content page has consistent navigation.
 - Keep form schemas in `src/lib/enrollment-schema.ts` and validate them in the browser before handing submissions to the fixed-recipient FormSubmit delivery in `src/lib/form-delivery.ts`; do not add a form backend or database storage.
-- Keep every public route in the static prerender list in `vite.config.ts` and the export check in `scripts/export-static.mjs`; production hosting serves only `dist/` through nginx.
+- Keep every public route in the static prerender list in `vite.config.ts` and the export check in `scripts/export-static.mjs`; export `dist/client/` to the isolated `dist/static/` nginx directory to preserve framework publishing output.
+- Preserve trailing slashes in the router so nginx directory URLs render without prerender redirect loops and existing links remain valid.
 - Keep static educational content in `src/lib/site-content.ts`; health cards link to authoritative sources and do not assert live local outbreaks.
 - Reuse the shared health ticker in `HealthUpdatesScroll` at the top of the home page and in `AlertCards` on the alerts page; keep pause/play and reduced-motion behavior consistent.
