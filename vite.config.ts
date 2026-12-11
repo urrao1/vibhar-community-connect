@@ -14,5 +14,18 @@ export default defineConfig({
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
     server: { entry: "server" },
+    // These pages contain no visitor-specific data. Prerender every public route so the
+    // exported dist/ directory can be served directly by nginx without an app server.
+    pages: [
+      { path: "/" },
+      { path: "/about" },
+      { path: "/services" },
+      { path: "/communities" },
+      { path: "/alerts" },
+      { path: "/join" },
+      { path: "/community-enrollment" },
+      { path: "/contact" },
+    ],
+    prerender: { enabled: true, autoStaticPathsDiscovery: false },
   },
 });

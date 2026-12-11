@@ -1,24 +1,47 @@
-# Vibhar Community Connect
+# Vibhar Group
 
-Create a static, colorful  website for a non-profit charity organization called Vibhar Group located in 105 Padmavati building Road No 5, Jubilee Hills , Rangareddy dist. Hyderabad, Telangana 500033.  Company primarily produces art , audio, video content for communities and under-privileged institutions to bring awareness among these communities regarding safety, health, education. It also generates and broadcasts content on its insta and facebook channels regarding any outbreaks, precautions to be taken and general healthy alerts. The website needs to have Services, a membership enrolment feature,  community enrolment feature, Contact us, etc. It should have some sample scrolls on current alerts like Nipah virus , etc. Also needs to include  list of current communities served - pick lower income areas near hyderabad, telangana region for this as examples.
+A colorful, static website for Vibhar Group's community awareness work in Hyderabad. It includes services, health awareness updates, illustrative communities, membership and community enrollment, and Contact Us.
 
-This project was built with [Lovable](https://lovable.dev).
+## Local development
 
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/2ac6d723-f7b2-5baa-ade4-9e7acfe03988).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+Use Node.js 22 or newer and Bun:
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+bun install --frozen-lockfile
+bun run dev
 ```
+
+## Static build
+
+```sh
+bun install --frozen-lockfile
+bun run build
+```
+
+The complete static website is exported to `dist/`. Every public page is prerendered as HTML; no Node.js process, database, or application server is needed in production.
+
+## Deploy to nginx
+
+Build locally or in CI, then copy the static files to the server:
+
+```sh
+rsync -av --delete dist/ user@your-server:/tmp/vibhar/
+ssh user@your-server 'sudo mkdir -p /var/www/vibhar && sudo rsync -av --delete /tmp/vibhar/ /var/www/vibhar/'
+```
+
+Copy `deploy/nginx.conf` into nginx's site configuration, adjust `server_name` if desired, then enable and reload it. On Ubuntu/Debian:
+
+```sh
+sudo cp deploy/nginx.conf /etc/nginx/sites-available/vibhar
+sudo ln -s /etc/nginx/sites-available/vibhar /etc/nginx/sites-enabled/vibhar
+sudo nginx -t
+sudo systemctl reload nginx
+```
+
+If another default site is enabled, remove or adjust it so the intended site answers on port 80. Configure HTTPS with your preferred certificate tool before launching publicly.
+
+## Form email delivery
+
+Contact, membership, and community enrollment forms use FormSubmit's fixed recipient endpoint for `support@vibhargroup.org`. Form submissions are not stored in the previous database.
+
+After the first real submission, FormSubmit sends an activation email to `support@vibhargroup.org`. Open that mailbox and confirm activation; submissions cannot arrive until this one-time step is complete. Test the form again afterward to confirm delivery. Keep the FormSubmit endpoint and recipient unchanged unless the organization's delivery address changes.

@@ -1,19 +1,14 @@
-import { useEffect, useState, type FormEvent } from "react";
-import { useMutation } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
+import { useState, type FormEvent } from "react";
 import { ArrowUpRight, CheckCircle2 } from "lucide-react";
-import { submitEnrollment } from "@/lib/enrollment.functions";
+import { deliverSubmission, formSubject } from "@/lib/form-delivery";
 import { interestOptions, submissionSchema } from "@/lib/enrollment-schema";
 
 export function EnrollmentForm({ kind }: { kind: "membership" | "community" | "contact" }) {
-  const [ready, setReady] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [sent, setSent] = useState(false);
   const [validation, setValidation] = useState("");
-  useEffect(() => {
-    setReady(true);
-  }, []);
-  const submit = useServerFn(submitEnrollment);
-  const mutation = useMutation({ mutationFn: submit });
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const values = new FormData(event.currentTarget);
     const get = (key: string) => String(values.get(key) ?? "");
@@ -42,25 +37,59 @@ export function EnrollmentForm({ kind }: { kind: "membership" | "community" | "c
       setValidation(parsed.error.issues[0]?.message ?? "Please check your details.");
       return;
     }
+
     setValidation("");
-    mutation.mutate({ data: parsed.data });
+    setSubmitting(true);
+    try {
+      await deliverSubmission(parsed.data, get("_honey"));
+      setSent(true);
+    } catch {
+      setValidation(
+        "We could not send your form. Please try again or email support@vibhargroup.org.",
+      );
+    } finally {
+      setSubmitting(false);
+    }
   }
-  if (mutation.isSuccess)
+
+  if (sent)
     return (
       <div className="form-success" role="status">
         <CheckCircle2 size={38} />
         <h2>Thank you for reaching out.</h2>
         <p>
-          Your {kind === "contact" ? "message" : "enrollment request"} has been safely saved with
-          Vibhar Group.
+          Your {kind === "contact" ? "message" : "enrollment request"} has been sent to Vibhar
+          Group.
         </p>
-        <button className="button secondary" onClick={() => mutation.reset()}>
+        <button
+          type="button"
+          className="button secondary"
+          onClick={() => {
+            setSent(false);
+            setValidation("");
+          }}
+        >
           Submit another {kind === "contact" ? "message" : "request"}
         </button>
       </div>
     );
+
   return (
-    <form className="enrollment-form" onSubmit={onSubmit}>
+    <form
+      className="enrollment-form"
+      action="https://formsubmit.co/support@vibhargroup.org"
+      method="POST"
+      onSubmit={onSubmit}
+      aria-busy={submitting}
+    >
+      <input type="hidden" name="kind" value={kind} />
+      <input type="hidden" name="_subject" value={formSubject(kind)} />
+      <input type="hidden" name="_template" value="table" />
+      <input type="hidden" name="_captcha" value="false" />
+      <label className="form-honeypot" aria-hidden="true">
+        Leave this field empty
+        <input name="_honey" type="text" tabIndex={-1} autoComplete="off" />
+      </label>
       {kind === "community" && (
         <label>
           Community or institution name
@@ -190,22 +219,22 @@ export function EnrollmentForm({ kind }: { kind: "membership" | "community" | "c
         <input type="checkbox" required />I agree that Vibhar Group may use these details to respond
         to my request.
       </label>
-      {(validation || mutation.isError) && (
+      {validation && (
         <p className="form-error" role="alert">
-          {validation || "We could not save your details. Please try again."}
+          {validation}
         </p>
       )}
-      <button className="button" type="submit" disabled={!ready || mutation.isPending}>
-        {mutation.isPending
-          ? "Saving your details…"
+      <button className="button" type="submit" disabled={submitting}>
+        {submitting
+          ? "Sending your details…"
           : kind === "contact"
             ? "Send message"
             : "Submit enrollment"}
         <ArrowUpRight size={18} />
       </button>
       <p className="form-note">
-        Your details are kept private. Enrollment is a request, not an automatic confirmation of
-        membership or service.
+        Your details are sent by email to Vibhar Group and used only to respond. Enrollment is a
+        request, not an automatic confirmation of membership or service.
       </p>
     </form>
   );
